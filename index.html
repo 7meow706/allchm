@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医学英语刷题 · 错题本 · 随机模式</title>
+<style>
+  :root {
+    --blue-bg: #eff6ff;
+    --blue: #3b82f6;
+    --blue-deep: #2563eb;
+    --pink-bg: #fdf2f8;
+    --pink: #ec4899;
+    --pink-deep: #db2777;
+    --text: #1e293b;
+    --muted: #64748b;
+    --white: #ffffff;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(59, 130, 246, .08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--pink-bg) 0%, var(--blue-bg) 50%, var(--pink-bg) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .app { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.18rem; color: var(--blue-deep); }
+  .brand span.dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--pink), var(--blue)); display: inline-block; }
+  .nav-tabs { display: flex; gap: 6px; background: rgba(255,255,255,.65); backdrop-filter: blur(8px); padding: 5px; border-radius: 999px; border: 1px solid rgba(59,130,246,.15); flex-wrap: wrap; }
+  .nav-tab { border: none; background: transparent; padding: 8px 16px; border-radius: 999px; font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .25s; white-space: nowrap; }
+  .nav-tab.active { background: linear-gradient(135deg, var(--pink), var(--blue)); color: #fff; box-shadow: 0 3px 10px rgba(236,72,153,.3); }
+  .nav-tab:hover:not(.active) { color: var(--blue-deep); background: rgba(59,130,246,.08); }
+  .card { background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-radius: var(--radius); padding: 26px 24px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.8); margin-bottom: 18px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat-box { background: var(--white); border-radius: 12px; padding: 14px 8px; text-align: center; box-shadow: 0 2px 10px rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.08); }
+  .stat-box .num { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, var(--pink-deep), var(--blue-deep)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat-box .label { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .q-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill { font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--blue-bg); color: var(--blue-deep); }
+  .pill.pink { background: var(--pink-bg); color: var(--pink-deep); }
+  .q-text { font-size: 1.04rem; font-weight: 600; margin-bottom: 18px; line-height: 1.75; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 13px 16px; border-radius: 12px; border: 1.5px solid rgba(59,130,246,.14); background: rgba(255,255,255,.7); cursor: pointer; transition: all .2s; font-size: .95rem; }
+  .opt:hover { border-color: var(--blue); background: var(--blue-bg); }
+  .opt.selected { border-color: var(--blue); background: var(--blue-bg); box-shadow: 0 0 0 2px rgba(59,130,246,.18); }
+  .opt.correct { border-color: #22c55e; background: #f0fdf4; }
+  .opt.wrong { border-color: #ef4444; background: #fef2f2; }
+  .opt-letter { width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; background: var(--blue); color: #fff; font-weight: 700; font-size: .8rem; display: grid; place-items: center; }
+  .opt.correct .opt-letter { background: #22c55e; }
+  .opt.wrong .opt-letter { background: #ef4444; }
+  .explain { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, var(--pink-bg), var(--blue-bg)); border-left: 4px solid var(--pink); font-size: .92rem; color: #334155; display: none; }
+  .explain.show { display: block; }
+  .explain strong { color: var(--pink-deep); }
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .btn { border: none; padding: 11px 22px; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: linear-gradient(135deg, var(--pink), var(--blue)); color: #fff; box-shadow: 0 4px 14px rgba(236,72,153,.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(236,72,153,.4); }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-ghost { background: rgba(255,255,255,.8); color: var(--blue-deep); border: 1.5px solid rgba(59,130,246,.25); }
+  .btn-ghost:hover { background: var(--blue-bg); }
+  .btn-pink { background: var(--pink-bg); color: var(--pink-deep); border: 1.5px solid rgba(236,72,153,.3); }
+  .btn-pink:hover { background: #fce7f3; }
+  .progress-wrap { height: 8px; background: rgba(59,130,246,.12); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--pink), var(--blue)); border-radius: 999px; transition: width .35s ease; }
+  .wrong-item { padding: 16px 0; border-bottom: 1px dashed rgba(59,130,246,.18); }
+  .wrong-item:last-child { border-bottom: none; }
+  .wrong-q { font-weight: 600; margin-bottom: 8px; }
+  .wrong-ans { font-size: .88rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .wrong-ans .your { color: #ef4444; font-weight: 600; }
+  .wrong-ans .right { color: #16a34a; font-weight: 600; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty .icon { font-size: 2.4rem; margin-bottom: 10px; }
+  .mem-item { padding: 18px 0; border-bottom: 1px solid rgba(59,130,246,.1); }
+  .mem-item:last-child { border-bottom: none; }
+  .mem-answer { margin-top: 8px; padding: 10px 14px; background: var(--blue-bg); border-radius: 10px; font-size: .9rem; }
+  @media (max-width: 560px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 20px 16px; }
+    .nav-tabs { width: 100%; justify-content: center; }
+    .nav-tab { padding: 7px 10px; font-size: .78rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> 医学英语刷题</div>
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-view="practice">📝 刷题</button>
+      <button class="nav-tab" data-view="random">🎲 随机</button>
+      <button class="nav-tab" data-view="wrong">📕 错题本</button>
+      <button class="nav-tab" data-view="memorize">📖 背题</button>
+    </div>
+  </div>
+  <div class="stat-row" id="statRow">
+    <div class="stat-box"><div class="num" id="statTotal">0</div><div class="label">总题数</div></div>
+    <div class="stat-box"><div class="num" id="statDone">0</div><div class="label">已作答</div></div>
+    <div class="stat-box"><div class="num" id="statCorrect">0</div><div class="label">答对</div></div>
+    <div class="stat-box"><div class="num" id="statWrong">0</div><div class="label">错题</div></div>
+  </div>
+  <div id="view-practice">
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="card" id="questionCard"></div>
+  </div>
+  <div id="view-wrong" style="display:none">
+    <div class="card" id="wrongCard"></div>
+  </div>
+  <div id="view-memorize" style="display:none">
+    <div class="card" id="memorizeCard"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   题库：120 题，去重整理
+   ============================================================ */
+const QUESTIONS = [
+  /* ========== Unit 1（20题） ========== */
+  { id: "u1-1", unit: "Unit 1", type: "single",
+    q: `The Eight Therapeutic Methods established by Zhang Zhongjing include diaphoresis, emetic method, purgative therapy, harmonizing, warming method, heat clearing, ______, and resolving therapy.`,
+    options: [`tonification`, `acupuncture`, `moxibustion`, `tuina`],
+    answer: 0,
+    explain: `张仲景八法：汗、吐、下、和、温、清、补、消。缺“补法”，即 tonification。` },
+
+  { id: "u1-2", unit: "Unit 1", type: "single",
+    q: `______ is the first documented TCM monograph, which was written approximately between 770 BC and 200 BC.`,
+    options: [`Treatise on Cold-induced and Miscellaneous Diseases`, `Huangdi's Canon of Medicine`, `Treatise on Cold-Induced Diseases`, `Synopsis of the Golden Chamber`],
+    answer: 1,
+    explain: `《黄帝内经》是现存最早的中医典籍。` },
+
+  { id: "u1-3", unit: "Unit 1", type: "single",
+    q: `It is important to understand how historical factors have impacted ______ the establishment of the TCM theory.`,
+    options: [`with`, `to`, `of`, `on`],
+    answer: 3,
+    explain: `impact on 为固定搭配，意为“对……产生影响”。` },
+
+  { id: "u1-4", unit: "Unit 1", type: "single",
+    q: `After the founding of new China in 1949, the central government gave its ______ to the expansion of TCM.`,
+    options: [`sincerity`, `punctuality`, `priority`, `quality`],
+    answer: 2,
+    explain: `give priority to 意为“优先考虑/重视”。` },
+
+  { id: "u1-5", unit: "Unit 1", type: "single",
+    q: `Some well-developed affiliated hospitals of TCM colleges/universities not only have been equipped with the _______ equipment, but also with the expertise in both TCM and biomedicine.`,
+    options: [`complicated`, `magnificent`, `state-of-the-art`, `moderate`],
+    answer: 2,
+    explain: `state-of-the-art 意为“最先进的”。` },
+
+  { id: "u1-6", unit: "Unit 1", type: "single",
+    q: `TCM is a systematic traditional ______ medicine with richness in its contents.`,
+    options: [`micro`, `macro`, `backward`, `advanced`],
+    answer: 1,
+    explain: `macro medicine 意为“宏观医学”。` },
+
+  { id: "u1-7", unit: "Unit 1", type: "single",
+    q: `The study of medicine would not be carried _____ by sophisticated experiments, and rather it was via direct observation and clinical practice.`,
+    options: [`out`, `for`, `with`, `to`],
+    answer: 0,
+    explain: `carry out 意为“实施、开展”。` },
+
+  { id: "u1-8", unit: "Unit 1", type: "single",
+    q: `Guided by the theories, TCM treats a variety of diseases by using the Eight Therapeutic Methods with the treatment _______ the differentiation of patterns.`,
+    options: [`base on`, `basing on`, `having based on`, `based on`],
+    answer: 3,
+    explain: `based on 作后置定语，意为“基于……”。` },
+
+  { id: "u1-9", unit: "Unit 1", type: "single",
+    q: `The establishment of TCM colleges ______ that the TCM education model has changed from traditional apprenticeship-style teaching to the modern standard education model.`,
+    options: [`indicates`, `refers`, `explains`, `confers`],
+    answer: 0,
+    explain: `indicate 意为“表明、显示”。` },
+
+  { id: "u1-10", unit: "Unit 1", type: "single",
+    q: `As one of the TCM _______, acupuncture was introduced to Western countries in the 1970s.`,
+    options: [`principles`, `modalities`, `basics`, `secrets`],
+    answer: 1,
+    explain: `modality 意为“治疗方式/手段”。` },
+
+  { id: "u1-11", unit: "Unit 1", type: "single",
+    q: `In 1956, the central government aimed to ______ a modern education system that would ensure graduates possessed knowledge in both TCM and biomedicine.`,
+    options: [`establish`, `abandon`, `confuse`, `delay`],
+    answer: 0,
+    explain: `establish 意为“建立”。` },
+
+  { id: "u1-12", unit: "Unit 1", type: "single",
+    q: `Modern integrative medicine ______ a wide range of approaches that extend beyond pharmaceutical treatments to include acupuncture and herbal remedies.`,
+    options: [`rejects`, `encompasses`, `ignores`, `simplifies`],
+    answer: 1,
+    explain: `encompass 意为“包含、涵盖”。` },
+
+  { id: "u1-13", unit: "Unit 1", type: "single",
+    q: `Historians describe the scientific methodology of 770-200 BC as ______ because it relied on observation rather than sophisticated laboratory experiments.`,
+    options: [`permanent`, `advanced`, `irrelevant`, `naive`],
+    answer: 3,
+    explain: `naive 此处意为“朴素的、初级的”。` },
+
+  { id: "u1-14", unit: "Unit 1", type: "single",
+    q: `It is absolutely ______ that all medical staff, who are exposed to highly infectious patients every day, strictly follow the hygiene protocols that were issued by the hospital administration to prevent cross-infection.`,
+    options: [`impolite`, `impossible`, `imperative`, `implicit`],
+    answer: 2,
+    explain: `imperative 意为“至关重要的、必须的”。` },
+
+  { id: "u1-15", unit: "Unit 1", type: "single",
+    q: `Zhang Zhongjing's clinical methods were gradually ______ into standardized protocols that became the foundation for generations of practitioners.`,
+    options: [`converted`, `forgotten`, `concealed`, `duplicated`],
+    answer: 0,
+    explain: `convert into 意为“转化为”。` },
+
+  { id: "u1-16", unit: "Unit 1", type: "single",
+    q: `TCM employs pattern ______, which requires physicians to analyze symptoms and constitution before determining a tailored treatment strategy.`,
+    options: [`standardization`, `repetition`, `elimination`, `differentiation`],
+    answer: 3,
+    explain: `pattern differentiation 即“辨证”。` },
+
+  { id: "u1-17", unit: "Unit 1", type: "single",
+    q: `Ye Tianshi and Wu Jutong developed new frameworks to treat ______ febrile diseases that were spreading rapidly through populated regions.`,
+    options: [`chronic`, `epidemic`, `genetic`, `psychological`],
+    answer: 1,
+    explain: `epidemic febrile diseases 即“温疫/流行性热病”。` },
+
+  { id: "u1-18", unit: "Unit 1", type: "single",
+    q: `Introducing acupuncture without explaining its theory ______ an incomplete message that reduces TCM to a mere mechanical technique.`,
+    options: [`conceals`, `challenges`, `conveys`, `invents`],
+    answer: 2,
+    explain: `convey 意为“传递、传达”。` },
+
+  { id: "u1-19", unit: "Unit 1", type: "single",
+    q: `As TCM expands globally, educators emphasize that it is ______ for practitioners to communicate concepts using precise English terminology.`,
+    options: [`optional`, `imperative`, `impossible`, `temporary`],
+    answer: 1,
+    explain: `imperative 意为“必要的、紧急的”。` },
+
+  { id: "u1-20", unit: "Unit 1", type: "single",
+    q: `In TCM, illness arises when normal functions are disrupted by ______ factors such as climatic changes, emotional stress, or infectious agents.`,
+    options: [`pathogenic`, `beneficial`, `nutritional`, `genetic`],
+    answer: 0,
+    explain: `pathogenic factors 即“致病因素”。` },
+
+  /* ========== Unit 2（20题） ========== */
+  { id: "u2-1", unit: "Unit 2", type: "single",
+    q: `The theory of yin and yang is _____________ Chinese age-long observation of nature.`,
+    options: [`derived from`, `coming from`, `drawn upon`, `originated in`],
+    answer: 0,
+    explain: `be derived from 意为“源于”。` },
+
+  { id: "u2-2", unit: "Unit 2", type: "single",
+    q: `Yin and yang are mutually ____________, since either may change into its complement.`,
+    options: [`counterbalanced`, `reliable`, `convertible`, `independent`],
+    answer: 2,
+    explain: `convertible 意为“可相互转化的”。` },
+
+  { id: "u2-3", unit: "Unit 2", type: "single",
+    q: `Pulses that are categorized as yang include floating, rapid and ________ pulses.`,
+    options: [`deep`, `slippery`, `slow`, `rough`],
+    answer: 1,
+    explain: `浮、数、滑脉属阳；沉、迟、涩脉属阴。` },
+
+  { id: "u2-4", unit: "Unit 2", type: "single",
+    q: `From the perspective of yin-yang theory, the movements of ___________ and ____________ in human body are considered to be yin.`,
+    options: [`upbearing and exit`, `upbearing and entry`, `downbearing and exit`, `downbearing and entry`],
+    answer: 3,
+    explain: `阴主降、主入；阳主升、主出。` },
+
+  { id: "u2-5", unit: "Unit 2", type: "single",
+    q: `The waste products of human body are ____________ the anus and the urethra.`,
+    options: [`discharged from`, `discharged through`, `dissipated to`, `dissipated out of`],
+    answer: 1,
+    explain: `discharge through 意为“通过……排出”。` },
+
+  { id: "u2-6", unit: "Unit 2", type: "single",
+    q: `Yin pathogens cause a surfeit of yin, which manifests as a ___________ pattern; yang pathogens produce a surfeit of yang in the body characterized by ___________ pattern.`,
+    options: [`cold; excess heat`, `deficiency-cold; excess heat`, `heat; deficiency heat`, `deficiency-heat; deficiency cold`],
+    answer: 0,
+    explain: `阴偏盛则寒，阳偏盛则热。` },
+
+  { id: "u2-7", unit: "Unit 2", type: "single",
+    q: `When yin __________, there is excess cold; when yin is deficient, there is deficiency heat.`,
+    options: [`spreads`, `proceeds`, `prevails`, `increases`],
+    answer: 2,
+    explain: `prevail 意为“偏盛、占优势”。` },
+
+  { id: "u2-8", unit: "Unit 2", type: "single",
+    q: `Agents ________ and sweet in taste are yang, while those that are salty, bitter, sour or astringent in taste are yin.`,
+    options: [`hot`, `spicy`, `stimulating`, `pungent`],
+    answer: 3,
+    explain: `辛甘为阳，酸苦咸涩为阴。pungent 即“辛”。` },
+
+  { id: "u2-9", unit: "Unit 2", type: "single",
+    q: `If the pattern stems _________ an insufficiency of yin, yin supplementing agents are prescribed to nourish blood and fluids.`,
+    options: [`for`, `from`, `in`, `with`],
+    answer: 1,
+    explain: `stem from 意为“源于”。` },
+
+  { id: "u2-10", unit: "Unit 2", type: "single",
+    q: `All phenomena in the universe may be ascribed _________ yin and yang.`,
+    options: [`into`, `by`, `to`, `for`],
+    answer: 2,
+    explain: `ascribe to 意为“归属于”。` },
+
+  { id: "u2-11", unit: "Unit 2", type: "single",
+    q: `Dr. Li emphasized at the rehabilitation conference that understanding the ______ principles of yin-yang balance is essential for therapists who design exercise programs for stroke patients.`,
+    options: [`instrumental`, `mental`, `fundamental`, `detrimental`],
+    answer: 2,
+    explain: `fundamental 意为“基本的、根本的”。` },
+
+  { id: "u2-12", unit: "Unit 2", type: "single",
+    q: `In TCM clinical practice, physicians must accurately ______ diseases according to yin-yang parameters before they can determine whether a condition belongs to excess-heat or deficiency-cold patterns.`,
+    options: [`categorize`, `memorize`, `authorize`, `apologize`],
+    answer: 0,
+    explain: `categorize 意为“分类”。` },
+
+  { id: "u2-13", unit: "Unit 2", type: "single",
+    q: `A pharmaceutical company's clinical report showed that their new sedative formula effectively reduced ______ in patients who exhibited yang-type restlessness characterized by insomnia and rapid pulse.`,
+    options: [`imitation`, `meditation`, `temptation`, `agitation`],
+    answer: 3,
+    explain: `agitation 意为“烦躁、激动”。` },
+
+  { id: "u2-14", unit: "Unit 2", type: "single",
+    q: `The TCM dietary therapy brochure promotes the principle that maintaining ______ in food intake, rather than excessive consumption of either hot or cold foods, helps preserve the natural balance of yin and yang in the body.`,
+    options: [`globalization`, `modernization`, `moderation`, `civilization`],
+    answer: 2,
+    explain: `moderation 意为“适度”。` },
+
+  { id: "u2-15", unit: "Unit 2", type: "single",
+    q: `During the international medical history symposium, Professor Wang explained that ancient Chinese physicians analyzed ______ changes primarily through yin-yang imbalance rather than through microscopic cellular examination.`,
+    options: [`pathologic`, `geologic`, `astrologic`, `biologic`],
+    answer: 0,
+    explain: `pathologic changes 即“病理变化”。` },
+
+  { id: "u2-16", unit: "Unit 2", type: "single",
+    q: `The herbal medicine promotion document states that when cold pathogens ______ in the body, patients develop yin-excess patterns that require warming treatment with herbs such as cinnamon and dried ginger.`,
+    options: [`avail`, `prevail`, `travel`, `unravel`],
+    answer: 1,
+    explain: `prevail 意为“盛行、占据”。` },
+
+  { id: "u2-17", unit: "Unit 2", type: "single",
+    q: `At the integrative medicine workshop, speakers agreed that yin and yang serve as the basic ______ of diagnosis, which means that every clinical manifestation must first be classified as either yin or yang before further pattern differentiation.`,
+    options: [`speedometers`, `thermometers`, `barometers`, `parameters`],
+    answer: 3,
+    explain: `parameters 意为“参数、指标”。` },
+
+  { id: "u2-18", unit: "Unit 2", type: "single",
+    q: `The clinical guideline for TCM rehabilitation stresses that therapists must observe all physical and emotional ______ of a patient, since yin-yang theory holds that exterior symptoms like sweating may indicate interior disharmony.`,
+    options: [`specifications`, `manifestations`, `classifications`, `notifications`],
+    answer: 1,
+    explain: `manifestations 意为“表现”。` },
+
+  { id: "u2-19", unit: "Unit 2", type: "single",
+    q: `A senior physician explained to medical students that in TCM treatment, excess patterns characterized by surfeit of yang require the method of ______, whereas deficiency patterns require supplementation to restore yin-yang balance.`,
+    options: [`drainage`, `shortage`, `marriage`, `carriage`],
+    answer: 0,
+    explain: `drainage 此处指“泻法”。` },
+
+  { id: "u2-20", unit: "Unit 2", type: "single",
+    q: `The business development manager argued that successful herbal product development requires a careful ______ of yin and yang qualities, ensuring that cooling herbs are balanced with warming agents to achieve therapeutic harmony.`,
+    options: [`parenthesis`, `hypothesis`, `photosynthesis`, `synthesis`],
+    answer: 3,
+    explain: `synthesis 意为“综合、合成”。` },
+
+  /* ========== Unit 3（20题） ========== */
+  { id: "u3-1", unit: "Unit 3", type: "single",
+    q: `The decision to treat the root or the manifestation depends on the severity and urgency of the clinical manifestations. The following are possible courses of action except ________.`,
+    options: [`treating the root only`, `treating both the root and the manifestation`, `treating the manifestation first, and the root later`, `treating the manifestation only`],
+    answer: 3,
+    explain: `常规治则包括治本、标本同治、先标后本；单纯治标不是常规独立治法。` },
+
+  { id: "u3-2", unit: "Unit 3", type: "single",
+    q: `Generally speaking, treating the root only is sufficient to clear all clinical manifestations in most cases, but it can not be used in_________.`,
+    options: [`interior or exterior`, `chronic diseases`, `acute diseases`, `life threatening diseases`],
+    answer: 3,
+    explain: `危及生命的急症不能只治本，需急则治标。` },
+
+  { id: "u3-3", unit: "Unit 3", type: "single",
+    q: `In the case of a child who has severe whooping cough caused by _________ in the lung, it would be necessary again to adopt the method of treating both the root and the manifestation.`,
+    options: [`phlegm-heat`, `phlegm-cold`, `phlegm-excess`, `phlegm-deficiency`],
+    answer: 0,
+    explain: `百日咳重症多由痰热壅肺。` },
+
+  { id: "u3-4", unit: "Unit 3", type: "single",
+    q: `The root and manifestation are __________ related and they form two aspects of the same entity.`,
+    options: [`dissolubly`, `indissolubly`, `possibly`, `impossibly`],
+    answer: 1,
+    explain: `indissolubly 意为“不可分割地”。` },
+
+  { id: "u3-5", unit: "Unit 3", type: "single",
+    q: `The adoption of the correct treatment principle in deciding whether to tonify the body's qi or eliminate pathogenic factors is absolutely __________ to the success of the treatment.`,
+    options: [`crucial`, `inappreciable`, `insignificant`, `inessential`],
+    answer: 0,
+    explain: `crucial 意为“至关重要的”。` },
+
+  { id: "u3-6", unit: "Unit 3", type: "single",
+    q: `Most conditions we see in practice are characterized _________ multiple patterns and a coexistence of deficiency and excess.`,
+    options: [`in`, `for`, `by`, `with`],
+    answer: 2,
+    explain: `be characterized by 意为“以……为特征”。` },
+
+  { id: "u3-7", unit: "Unit 3", type: "single",
+    q: `It should be noted that, although in many cases the root _________ a deficiency and the manifestation with a pathogenic factor, this is by no means always so.`,
+    options: [`coincided with`, `is coincided with`, `coincides with`, `was coincided with`],
+    answer: 2,
+    explain: `coincide with 意为“与……一致”，主语单数用 coincides。` },
+
+  { id: "u3-8", unit: "Unit 3", type: "single",
+    q: `In the case of cold _________ in the uterus and causing blood stasis, both the root (cold) and the manifestation (blood stasis) are excess conditions.`,
+    options: [`having congealed`, `congealing`, `being congealed`, `congealed`],
+    answer: 3,
+    explain: `cold congealed in the uterus 即“寒凝胞宫”，过去分词作定语。` },
+
+  { id: "u3-9", unit: "Unit 3", type: "single",
+    q: `In my experience, the _________ of the correct treatment principle in deciding whether to tonify the body's qi or eliminate pathogenic factors is absolutely crucial to the success of the treatment.`,
+    options: [`adoption`, `adaptation`, `adapter`, `adopter`],
+    answer: 0,
+    explain: `adoption 意为“采用”。` },
+
+  { id: "u3-10", unit: "Unit 3", type: "single",
+    q: `The root and manifestation can be compared __________ a tree, its root being the root and its branches the manifestation.`,
+    options: [`with`, `by`, `to`, `in`],
+    answer: 2,
+    explain: `compare to 意为“比作”。` },
+
+  { id: "u3-11", unit: "Unit 3", type: "single",
+    q: `To ensure the success of the treatment, the doctor must adopt the correct strategy to _______ the body's qi and eliminate the dampness simultaneously.`,
+    options: [`tonify`, `adopt`, `diagnose`, `compare`],
+    answer: 0,
+    explain: `tonify 意为“补益”。` },
+
+  { id: "u3-12", unit: "Unit 3", type: "single",
+    q: `In traditional Chinese medicine, the "manifestation" refers to the outward _______ of some inner, unseen root.`,
+    options: [`symptom`, `sign`, `indication`, `expression`],
+    answer: 3,
+    explain: `outward expression 即“外在表现”。` },
+
+  { id: "u3-13", unit: "Unit 3", type: "single",
+    q: `In the case of qi deficiency leading to excessive menstrual bleeding, the prolonged bleeding will in itself _______ the original problem of qi and blood deficiency.`,
+    options: [`concentrate`, `relieve`, `perpetuate`, `coincide`],
+    answer: 2,
+    explain: `perpetuate 意为“使持续、加重”。` },
+
+  { id: "u3-14", unit: "Unit 3", type: "single",
+    q: `If the clinical manifestations are very severe or even life-threatening, the doctor needs to treat the manifestation _______.`,
+    options: [`literally`, `directly`, `generally`, `urgently`],
+    answer: 3,
+    explain: `urgently 意为“紧急地”。` },
+
+  { id: "u3-15", unit: "Unit 3", type: "single",
+    q: `The doctor decided to deal with the manifestation first by ______ phlegm and stimulating the descending of lung-qi.`,
+    options: [`removing`, `clearing`, `dissolving`, `draining`],
+    answer: 1,
+    explain: `clear phlegm 即“清痰”。` },
+
+  { id: "u3-16", unit: "Unit 3", type: "single",
+    q: `The clinical manifestations reflect spleen-yang deficiency causing ______ of phlegm in the lungs.`,
+    options: [`retention`, `accumulation`, `stagnation`, `secretion`],
+    answer: 1,
+    explain: `accumulation of phlegm 即“痰积”。` },
+
+  { id: "u3-17", unit: "Unit 3", type: "single",
+    q: `In the case of a chronic slight dry cough, the symptom is not serious enough to ______ treating the manifestation directly.`,
+    options: [`subsides`, `separate`, `differentiate`, `warrant`],
+    answer: 3,
+    explain: `warrant 意为“值得、需要”。` },
+
+  { id: "u3-18", unit: "Unit 3", type: "single",
+    q: `Another example is a woman suffering from dysmenorrhea caused by ______ of blood due to deficiency of qi.`,
+    options: [`stasis`, `deficiency`, `blockage`, `shortage`],
+    answer: 0,
+    explain: `blood stasis 即“血瘀”。` },
+
+  { id: "u3-19", unit: "Unit 3", type: "single",
+    q: `An exterior __________ of a pathogenic factor, such as external wind, is an obvious example of an excess condition.`,
+    options: [`attack`, `entry`, `invasion`, `penetration`],
+    answer: 2,
+    explain: `exterior invasion 即“外感侵袭”。` },
+
+  { id: "u3-20", unit: "Unit 3", type: "single",
+    q: `In the case of cold __________ in the uterus and causing blood stasis, both the root (cold) and the manifestation (blood stasis) are excess conditions.`,
+    options: [`retaining`, `congealing`, `condensing`, `subsiding`],
+    answer: 1,
+    explain: `congealing 即“凝滞”。` },
+
+  /* ========== Unit 4（20题） ========== */
+  { id: "u4-1", unit: "Unit 4", type: "single",
+    q: `The magical effect of acupuncture anesthesia made the Americans ______ traditional Chinese medicine (TCM).`,
+    options: [`take pride in`, `speak highly of`, `talk much about`, `say greatly of`],
+    answer: 1,
+    explain: `speak highly of 意为“高度评价”。` },
+
+  { id: "u4-2", unit: "Unit 4", type: "single",
+    q: `Acupuncture is often conducted in combination ______ moxibustion.`,
+    options: [`with`, `of`, `for`, `in`],
+    answer: 0,
+    explain: `in combination with 意为“与……结合”。` },
+
+  { id: "u4-3", unit: "Unit 4", type: "single",
+    q: `People in primitive societies might have instinctively rubbed or tapped areas of their bodies in order to ______ pain from injury and disease.`,
+    options: [`release`, `decline`, `alleviate`, `lower`],
+    answer: 2,
+    explain: `alleviate pain 意为“减轻疼痛”。` },
+
+  { id: "u4-4", unit: "Unit 4", type: "single",
+    q: `The contemporary needles, made of such materials as gold, silver and stainless steel are ______ the ancient nine needles.`,
+    options: [`modeled on`, `resembling with`, `imitated for`, `inspired by`],
+    answer: 0,
+    explain: `be modeled on 意为“以……为原型”。` },
+
+  { id: "u4-5", unit: "Unit 4", type: "single",
+    q: `The needle should be held with the thumb, index and middle fingers of one's dominant hand ______ to the pad or ball.`,
+    options: [`gradually`, `smoothly`, `dexterously`, `perpendicularly`],
+    answer: 3,
+    explain: `perpendicularly 意为“垂直地”。` },
+
+  { id: "u4-6", unit: "Unit 4", type: "single",
+    q: `______ needle manipulation includes pushing, scraping, flicking, shaking, flying and vibrating.`,
+    options: [`Basic`, `Elementary`, `Complementary`, `Supplementary`],
+    answer: 3,
+    explain: `supplementary needle manipulation 即“辅助手法”。` },
+
+  { id: "u4-7", unit: "Unit 4", type: "single",
+    q: `Acupuncture is ______ in certain points for pregnant women, infants and patients with spontaneous bleeding or coagulation disorders.`,
+    options: [`indicated`, `applied`, `contraindicated`, `counteracted`],
+    answer: 2,
+    explain: `contraindicated 意为“禁忌的”。` },
+
+  { id: "u4-8", unit: "Unit 4", type: "single",
+    q: `When qi arrives, the patient may have such sensations as soreness, numbness, distention and heaviness at the point, which may ______ along the course of the meridian.`,
+    options: [`spread`, `radiate`, `prevail`, `launch`],
+    answer: 1,
+    explain: `radiate along 意为“沿……传导”。` },
+
+  { id: "u4-9", unit: "Unit 4", type: "single",
+    q: `As ______ parts of treatment modalities, acupuncture and moxibustion work to dredge meridians, move qi and activate blood to restore the balance between yin and yang.`,
+    options: [`basic`, `official`, `integral`, `necessary`],
+    answer: 2,
+    explain: `integral parts 即“组成部分”。` },
+
+  { id: "u4-10", unit: "Unit 4", type: "single",
+    q: `Moxa wool cones are ______ at the top and placed over the acupoints during the course of moxibustion.`,
+    options: [`ignited`, `lightened`, `inflamed`, `burst`],
+    answer: 0,
+    explain: `ignite 意为“点燃”。` },
+
+  { id: "u4-11", unit: "Unit 4", type: "single",
+    q: `When purchasing medical supplies for the newly established TCM clinic, the purchasing manager specifically ordered high-quality stainless steel ______ because they are durable, elastic, and most commonly used for painless insertion.`,
+    options: [`bian stones`, `filiform needles`, `moxa cones`, `scraping boards`],
+    answer: 1,
+    explain: `filiform needles 即“毫针”。` },
+
+  { id: "u4-12", unit: "Unit 4", type: "single",
+    q: `In the introduction of the research paper, the author stated that the therapeutic effect of needling is largely dependent on the smooth flow of energy along the ______ to the affected areas.`,
+    options: [`meridians`, `capillaries`, `lymphatics`, `nerve endings`],
+    answer: 0,
+    explain: `meridians 即“经络”。` },
+
+  { id: "u4-13", unit: "Unit 4", type: "single",
+    q: `Laboratory tests confirmed that the outbreak was triggered by ______ cold-damp factors that had invaded the patient's defensive exterior.`,
+    options: [`therapeutic`, `nutritious`, `pathogenic`, `restorative`],
+    answer: 2,
+    explain: `pathogenic factors 即“致病因素”。` },
+
+  { id: "u4-14", unit: "Unit 4", type: "single",
+    q: `Proper ______ of the filiform needle requires years of finger-force practice to ensure painless insertion and effective arrival of qi.`,
+    options: [`application`, `insertion`, `manipulation`, `sterilization`],
+    answer: 2,
+    explain: `manipulation 即“手法”。` },
+
+  { id: "u4-15", unit: "Unit 4", type: "single",
+    q: `Before prescribing moxibustion therapy for a pregnant patient, the physician must strictly review her medical history, as applying moxa to the abdomen and lumbosacral region is a strict ______ for pregnant women.`,
+    options: [`indication`, `contraindication`, `manipulation`, `manifestation`],
+    answer: 1,
+    explain: `contraindication 即“禁忌证”。` },
+
+  { id: "u4-16", unit: "Unit 4", type: "single",
+    q: `The quality of the moxa cones used in the clinic depends heavily on the raw material. The best moxa wool is made from dried, purified ______ leaves that have been aged for several years.`,
+    options: [`ginseng`, `chrysanthemum`, `mint`, `mugwort`],
+    answer: 3,
+    explain: `mugwort 即“艾草”。` },
+
+  { id: "u4-17", unit: "Unit 4", type: "single",
+    q: `In the medical brochure explaining the benefits of TCM to Western patients, the doctor wrote that these ancient therapies aim to ______ the meridians and activate blood circulation to alleviate chronic pain.`,
+    options: [`block`, `congeal`, `obstruct`, `dredge`],
+    answer: 3,
+    explain: `dredge meridians 即“疏通经络”。` },
+
+  { id: "u4-18", unit: "Unit 4", type: "single",
+    q: `At the community health fair, the TCM practitioner introduced ______ to the elderly, explaining that it involves burning dried mugwort over specific points to warm the body and relieve joint pain caused by cold weather.`,
+    options: [`electrostimulation`, `moxibustion`, `bloodletting`, `needling sensation`],
+    answer: 1,
+    explain: `moxibustion 即“艾灸”。` },
+
+  { id: "u4-19", unit: "Unit 4", type: "single",
+    q: `During the 1972 Sino-American medical exchange, Chinese surgeons demonstrated that acupuncture could produce surgical ______ sufficient for thoracotomy without chemical drugs.`,
+    options: [`anesthesia`, `rehabilitation`, `diagnosis`, `disinfection`],
+    answer: 0,
+    explain: `surgical anesthesia 即“手术麻醉”。` },
+
+  { id: "u4-20", unit: "Unit 4", type: "single",
+    q: `The acupuncturist carefully selected points along the Stomach Meridian to ______ digestive function and relieve the patient's chronic bloating.`,
+    options: [`suppress`, `inhibit`, `stimulate`, `weaken`],
+    answer: 2,
+    explain: `stimulate 意为“刺激、促进”。` },
+
+  /* ========== Unit 5（10题） ========== */
+  { id: "u5-1", unit: "Unit 5", type: "single",
+    q: `In a lecture on the history of TCM neurology, the professor explained that the traditional therapeutic ______ for Parkinson's disease focuses on nourishing kidney-yin and sedating internal wind, a principle documented for centuries.`,
+    options: [`reign`, `region`, `regiment`, `regime`],
+    answer: 3,
+    explain: `therapeutic regime 即“治疗方案”。` },
+
+  { id: "u5-2", unit: "Unit 5", type: "single",
+    q: `During the morning ward round, the attending physician pointed out that the patient's resting ______ in the right hand had worsened slightly overnight, requiring an adjustment to the herbal prescription.`,
+    options: [`temper`, `tumor`, `terror`, `tremor`],
+    answer: 3,
+    explain: `resting tremor 即“静止性震颤”。` },
+
+  { id: "u5-3", unit: "Unit 5", type: "single",
+    q: `The new drug's primary function is to ______ the progression of neuron degeneration, offering new hope to patients with neurodegenerative diseases.`,
+    options: [`accelerate`, `inhibit`, `vitalize`, `diagnose`],
+    answer: 1,
+    explain: `inhibit 意为“抑制”。` },
+
+  { id: "u5-4", unit: "Unit 5", type: "single",
+    q: `According to the hospital's clinical governance policy, only licensed TCM practitioners are formally authorized to ______ acupuncture and moxibustion treatments to patients with movement disorders.`,
+    options: [`administer`, `manage`, `supervise`, `monitor`],
+    answer: 0,
+    explain: `administer treatment 即“实施治疗”。` },
+
+  { id: "u5-5", unit: "Unit 5", type: "single",
+    q: `The ______ between the research hospital and the biotech firm was crucial for securing the funding needed to advance the drug to Phase III trials.`,
+    options: [`degeneration`, `collaboration`, `contraindication`, `administration`],
+    answer: 1,
+    explain: `collaboration 即“合作”。` },
+
+  { id: "u5-6", unit: "Unit 5", type: "single",
+    q: `The study's findings suggest a strong ______ between chronic inflammation and the acceleration of neuron degeneration in the patient group.`,
+    options: [`tolerance`, `stimulus`, `regime`, `correlation`],
+    answer: 3,
+    explain: `correlation 即“相关性”。` },
+
+  { id: "u5-7", unit: "Unit 5", type: "single",
+    q: `When explaining the transcranial Doppler results to the patient, the physician noted that scalp acupuncture had significantly increased cerebral blood flow ______, which was a positive sign of improved brain circulation.`,
+    options: [`viscosity`, `volume`, `velocity`, `variety`],
+    answer: 2,
+    explain: `blood flow velocity 即“血流速度”。` },
+
+  { id: "u5-8", unit: "Unit 5", type: "single",
+    q: `In the overseas brochure for this classical herbal formula, the manufacturer claims that the product is designed to nourish yin, sedate internal wind, and ______ blood circulation to restore functional balance in elderly patients.`,
+    options: [`vitalize`, `visualize`, `vital`, `victimize`],
+    answer: 0,
+    explain: `vitalize blood circulation 即“活血”。` },
+
+  { id: "u5-9", unit: "Unit 5", type: "single",
+    q: `A common side effect of the medication is drowsiness; therefore, patients are advised to avoid operating heavy machinery until they know their ______ to the drug.`,
+    options: [`stimulus`, `tolerance`, `velocity`, `immunity`],
+    answer: 1,
+    explain: `tolerance to the drug 即“对药物的耐受性”。` },
+
+  { id: "u5-10", unit: "Unit 5", type: "single",
+    q: `In the Methods section of the clinical trial paper, the authors stated that a ______ would be conducted three months after the initial intervention to evaluate the long-term stability of therapeutic outcomes.`,
+    options: [`case report`, `pilot study`, `follow-up study`, `cross-sectional study`],
+    answer: 2,
+    explain: `follow-up study 即“随访研究”。` },
+
+  /* ========== Unit 6（30题） ========== */
+  { id: "u6-1", unit: "Unit 6", type: "single",
+    q: `Qigong is a system of Chinese health care that _______ physical training, preventive and therapeutic medicine, with Eastern philosophy.`,
+    options: [`combines`, `correlates`, `compares`, `contrasts`],
+    answer: 0,
+    explain: `combine ... with ... 意为“将……与……结合”。` },
+
+  { id: "u6-2", unit: "Unit 6", type: "single",
+    q: `Archaeological evidence suggests the practice may _______ one million years.`,
+    options: [`go back`, `date back`, `give back`, `come back`],
+    answer: 1,
+    explain: `date back 意为“追溯到”。` },
+
+  { id: "u6-3", unit: "Unit 6", type: "single",
+    q: `Some view the method as a curative step for existing _______, while others use the method as a preventative measure.`,
+    options: [`manifestations`, `pathogens`, `trance`, `afflictions`],
+    answer: 3,
+    explain: `afflictions 意为“疾病、痛苦”。` },
+
+  { id: "u6-4", unit: "Unit 6", type: "single",
+    q: `As many as 50% of all diseases _______ by orthodox doctors _______ untreatable or "psychosomatic" may be impressively impacted by the method; some of which are eradicated completely.`,
+    options: [`being dismissed ... as`, `being dismissed ... of`, `dismissed ... as`, `dismissed ... of`],
+    answer: 2,
+    explain: `dismissed by doctors as untreatable，过去分词作定语。` },
+
+  { id: "u6-5", unit: "Unit 6", type: "single",
+    q: `If one decides to try qigong during the course of treatment of an existing illness, it is advisable that one _______ so under the guidance of a licensed Chinese medical doctor.`,
+    options: [`should do`, `may do`, `can do`, `must do`],
+    answer: 0,
+    explain: `It is advisable that ... (should) do，虚拟语气。` },
+
+  { id: "u6-6", unit: "Unit 6", type: "single",
+    q: `Qigong increases physical strength, heightens resistance to infectious diseases and premature _______, and helps ensure a long life.`,
+    options: [`seniority`, `severity`, `senility`, `serenity`],
+    answer: 2,
+    explain: `premature senility 即“早衰”。` },
+
+  { id: "u6-7", unit: "Unit 6", type: "single",
+    q: `This therapy _______ the healing of those who are already ill as well as increasing the vitality of healthy individuals.`,
+    options: [`benefits to`, `benefits on`, `contributes on`, `contributes to`],
+    answer: 3,
+    explain: `contribute to 意为“有助于”。` },
+
+  { id: "u6-8", unit: "Unit 6", type: "single",
+    q: `It also has a regulating _______ the substances: cyclic adenosine monophosphate and cyclic guanosine monophosphate, which play important roles in proper respiratory function and the delivery of oxygen to the body's cells.`,
+    options: [`effect to`, `effect on`, `effect of`, `effect with`],
+    answer: 1,
+    explain: `effect on 意为“对……的作用”。` },
+
+  { id: "u6-9", unit: "Unit 6", type: "single",
+    q: `One must achieve a state of _______, find release from tension, take on a positive attitude and develop strong will power.`,
+    options: [`tranquility`, `meditation`, `sensitivity`, `disenchantment`],
+    answer: 0,
+    explain: `tranquility 即“宁静”。` },
+
+  { id: "u6-10", unit: "Unit 6", type: "single",
+    q: `It is in this context _______ we are able to understand the philosophy of qigong, where qi is the force that integrates the relationship between body and mind.`,
+    options: [`which`, `that`, `where`, `in which`],
+    answer: 1,
+    explain: `强调句型 It is ... that ...。` },
+
+  { id: "u6-11", unit: "Unit 6", type: "single",
+    q: `Syndromes in which elderly patients suffer from spontaneous shaking, or from other muscular manifestations such as paralysis or tonic spasm, are thought to be the result of ____________ of the kidney and liver leading to generation of "internal wind".`,
+    options: [`yang deficiency`, `yin deficiency`, `yang excess`, `yin excess`],
+    answer: 1,
+    explain: `肝肾阴虚生内风。` },
+
+  { id: "u6-12", unit: "Unit 6", type: "single",
+    q: `In China, acupuncture and herbs have been used both independently and ______ combination.`,
+    options: [`of`, `with`, `in`, `for`],
+    answer: 2,
+    explain: `in combination 固定搭配，意为“结合使用”。` },
+
+  { id: "u6-13", unit: "Unit 6", type: "single",
+    q: `According to the authors of the report, 5 of the patients were "markedly improved" by the treatment and 15 additional cases were improved, while the ____________ 10 only had slight changes.`,
+    options: [`remaining`, `remained`, `remains`, `remain`],
+    answer: 0,
+    explain: `the remaining 10 即“剩下的10例”。` },
+
+  { id: "u6-14", unit: "Unit 6", type: "single",
+    q: `Improvement was evaluated on the basis of scores for symptoms characteristic of Parkinson's disease, including tremor, rigidity, ___________ , gait disturbance, and mask-like face.`,
+    options: [`overkinesis`, `underkinesis`, `hyperkinesis`, `hypokinesis`],
+    answer: 3,
+    explain: `hypokinesis 即“运动减少”。` },
+
+  { id: "u6-15", unit: "Unit 6", type: "single",
+    q: `In a study of acupuncture therapy ____________ to 29 patients with Parkinson's disease, the patients were treated every other day for three months.`,
+    options: [`administered`, `prescribed`, `treated`, `given`],
+    answer: 0,
+    explain: `administered to 即“施用于”。` },
+
+  { id: "u6-16", unit: "Unit 6", type: "single",
+    q: `Western drugs were used ________ usual practice; a control group taking Western drugs alone (24 patients) was also monitored.`,
+    options: [`for`, `through`, `in`, `as per`],
+    answer: 3,
+    explain: `as per usual practice 即“按照惯例”。` },
+
+  { id: "u6-17", unit: "Unit 6", type: "single",
+    q: `According to the report, acupuncture increased the cerebral blood flow velocity, which was taken ________ a sign of improved circulation to the affected parts of the brain.`,
+    options: [`for`, `as`, `with`, `on`],
+    answer: 1,
+    explain: `take ... as ... 意为“把……当作……”。` },
+
+  { id: "u6-18", unit: "Unit 6", type: "single",
+    q: `Among 24 patients that completed three months of therapy, 6 were said to show marked improvement, and the other 18 ____________ effective.`,
+    options: [`mediumly`, `intermediately`, `moderately`, `middlely`],
+    answer: 2,
+    explain: `moderately effective 即“中度有效”。` },
+
+  { id: "u6-19", unit: "Unit 6", type: "single",
+    q: `The herb therapies are mainly high dosage preparations of herbs that nourish yin and blood, sedate wind, ________ blood circulation, and resolve phlegm-obstruction of the meridians.`,
+    options: [`activate`, `energize`, `prompt`, `vitalize`],
+    answer: 0,
+    explain: `activate blood circulation 即“活血”。` },
+
+  { id: "u6-20", unit: "Unit 6", type: "single",
+    q: `The herbs were __________ in the form of decoction, which was given in two doses per day.`,
+    options: [`prepared`, `cooked`, `fried`, `stewed`],
+    answer: 0,
+    explain: `prepared in the form of decoction 即“制成汤剂”。` },
+
+  { id: "u6-21", unit: "Unit 6", type: "single",
+    q: `In holistic rehabilitation, the seamless ______ of physical therapy, psychological support, and social care is essential for the patient's full recovery.`,
+    options: [`isolation`, `integration`, `separation`, `division`],
+    answer: 1,
+    explain: `integration 即“整合”。` },
+
+  { id: "u6-22", unit: "Unit 6", type: "single",
+    q: `To manage chronic pain without over-reliance on medication, physical therapists often teach patients mindfulness and ______ techniques.`,
+    options: [`medication`, `radiation`, `meditation`, `investigation`],
+    answer: 2,
+    explain: `meditation 即“冥想”。` },
+
+  { id: "u6-23", unit: "Unit 6", type: "single",
+    q: `The palliative care team provides comprehensive support to patients suffering from terminal ______, focusing on comfort rather than a cure.`,
+    options: [`affection`, `attraction`, `attention`, `afflictions`],
+    answer: 3,
+    explain: `terminal afflictions 即“终末期疾病”。` },
+
+  { id: "u6-24", unit: "Unit 6", type: "single",
+    q: `The patient's severe gastrointestinal distress was diagnosed as a ______ disorder, primarily triggered by severe anxiety and work-related stress.`,
+    options: [`psychosomatic`, `aerobic`, `metabolic`, `academic`],
+    answer: 0,
+    explain: `psychosomatic 即“心身的”。` },
+
+  { id: "u6-25", unit: "Unit 6", type: "single",
+    q: `Regular participation in pulmonary rehabilitation and ______ conditioning can significantly help COPD patients stave off acute respiratory exacerbations.`,
+    options: [`psychosomatic`, `aerobic`, `metabolic`, `academic`],
+    answer: 1,
+    explain: `aerobic conditioning 即“有氧训练”。` },
+
+  { id: "u6-26", unit: "Unit 6", type: "single",
+    q: `Following a severe stroke, occupational therapists work closely with patients to restore their physical and emotional ______ so they can return to daily activities.`,
+    options: [`metabolism`, `resistance`, `tension`, `equilibrium`],
+    answer: 3,
+    explain: `equilibrium 即“平衡”。` },
+
+  { id: "u6-27", unit: "Unit 6", type: "single",
+    q: `The speech therapist evaluated the patient and found a partial airway ______, which increased the risk of aspiration during swallowing.`,
+    options: [`blood cell`, `blockage`, `oxygen`, `lactate`],
+    answer: 1,
+    explain: `airway blockage 即“气道阻塞”。` },
+
+  { id: "u6-28", unit: "Unit 6", type: "single",
+    q: `After a long and exhausting rehabilitation session, the patient reported achieving a state of mental ______ and a significant reduction in muscle tension.`,
+    options: [`anxiety`, `tranquility`, `exhaustion`, `confusion`],
+    answer: 1,
+    explain: `mental tranquility 即“心理宁静”。` },
+
+  { id: "u6-29", unit: "Unit 6", type: "single",
+    q: `Large ______ hospitals often serve as primary referral centers for complex rehabilitation cases, offering advanced medical equipment and specialized staff.`,
+    options: [`metropolitan`, `agricultural`, `historical`, `rural`],
+    answer: 0,
+    explain: `metropolitan hospitals 即“大都市医院”。` },
+
+  { id: "u6-30", unit: "Unit 6", type: "single",
+    q: `Through months of occupational therapy, the patient became highly ______ at using adaptive equipment to perform Activities of Daily Living (ADLs) independently.`,
+    options: [`anxious`, `tranquil`, `adept`, `confused`],
+    answer: 2,
+    explain: `adept at 即“熟练于”。` },
+];
+
+/* ============================================================
+   状态与本地存储
+   ============================================================ */
+const STORAGE_KEY = "med_quiz_state_v2";
+const OLD_STORAGE_KEY = "med_quiz_state_v1";
+
+let state = {
+  currentIndex: 0,
+  answers: {},
+  wrongIds: [],
+  mode: "practice",
+  randomOrder: [],
+  randomMaps: {},
+};
+
+function loadState() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
+      if (oldRaw) {
+        const old = JSON.parse(oldRaw);
+        state.answers = old.answers || {};
+        state.wrongIds = old.wrongIds || [];
+        state.currentIndex = typeof old.currentIndex === "number" ? old.currentIndex : 0;
+        saveState();
+        localStorage.removeItem(OLD_STORAGE_KEY);
+        return;
+      }
+    }
+    if (raw) {
+      const saved = JSON.parse(raw);
+      state.answers = saved.answers || {};
+      state.wrongIds = saved.wrongIds || [];
+      state.currentIndex = typeof saved.currentIndex === "number" ? saved.currentIndex : 0;
+      state.randomOrder = saved.randomOrder || [];
+      state.randomMaps = saved.randomMaps || {};
+    }
+  } catch (e) {}
+  state.wrongIds = Object.entries(state.answers)
+    .filter(([, v]) => v.correct === false)
+    .map(([k]) => k);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      answers: state.answers,
+      wrongIds: state.wrongIds,
+      currentIndex: state.currentIndex,
+      randomOrder: state.randomOrder,
+      randomMaps: state.randomMaps,
+    }));
+  } catch (e) {}
+}
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+function getQuestion(id) { return QUESTIONS.find(q => q.id === id); }
+
+/* ============================================================
+   随机打乱工具
+   ============================================================ */
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateRandom() {
+  const ids = shuffleArray(QUESTIONS.map(q => q.id));
+  state.randomOrder = ids;
+  state.randomMaps = {};
+  ids.forEach(id => {
+    const q = getQuestion(id);
+    // 生成原索引的随机排列：maps[qid][newPos] = 原索引
+    state.randomMaps[id] = shuffleArray(q.options.map((_, i) => i));
+  });
+}
+
+function getCurrentList() {
+  if (state.mode === "wrong") {
+    return state.wrongIds.map(id => getQuestion(id)).filter(Boolean);
+  }
+  if (state.mode === "random") {
+    if (!state.randomOrder || state.randomOrder.length === 0) generateRandom();
+    return state.randomOrder.map(id => getQuestion(id)).filter(Boolean);
+  }
+  return QUESTIONS;
+}
+
+function getOptionOrder(q) {
+  if (state.mode === "random" && state.randomMaps[q.id]) {
+    return state.randomMaps[q.id]; // 原索引数组
+  }
+  return q.options.map((_, i) => i);
+}
+
+/* ============================================================
+   统计
+   ============================================================ */
+function renderStats() {
+  const total = QUESTIONS.length;
+  const answered = Object.keys(state.answers).length;
+  const correctCount = Object.values(state.answers).filter(a => a.correct).length;
+  const wrongCount = state.wrongIds.length;
+  $("#statTotal").textContent = total;
+  $("#statDone").textContent = answered;
+  $("#statCorrect").textContent = correctCount;
+  $("#statWrong").textContent = wrongCount;
+  const pct = total ? Math.round((answered / total) * 100) : 0;
+  $("#progressBar").style.width = pct + "%";
+}
+
+/* ============================================================
+   刷题视图（含随机模式）
+   ============================================================ */
+function renderPractice() {
+  const list = getCurrentList();
+  const card = $("#questionCard");
+
+  if (list.length === 0) {
+    card.innerHTML = `<div class="empty"><div class="icon">🎉</div><p>${state.mode === "wrong" ? "错题本已清空，太棒了！" : "暂无题目"}</p>${state.mode === "wrong" ? `<button class="btn btn-primary" onclick="switchMode('practice')" style="margin-top:14px">返回刷题</button>` : ""}</div>`;
+    return;
+  }
+
+  if (state.currentIndex >= list.length) state.currentIndex = 0;
+  const q = list[state.currentIndex];
+  const record = state.answers[q.id];
+  const selected = record ? record.selected : null; // 原选项索引
+  const answered = !!record;
+
+  const isWrongMode = state.mode === "wrong";
+  const isRandomMode = state.mode === "random";
+
+  const optionOrder = getOptionOrder(q);
+  const optionsHtml = optionOrder.map((origIdx, newPos) => {
+    let cls = "opt";
+    if (answered) {
+      if (origIdx === q.answer) cls += " correct";
+      else if (origIdx === selected) cls += " wrong";
+    }
+    return `<div class="${cls}" data-orig-index="${origIdx}">
+      <span class="opt-letter">${LETTERS[newPos]}</span>
+      <span>${q.options[origIdx]}</span>
+    </div>`;
+  }).join("");
+
+  const tagText = isWrongMode ? "错题重练" : isRandomMode ? "🎲 随机模式" : q.unit;
+  const tagClass = (isWrongMode || isRandomMode) ? "pink" : "";
+
+  card.innerHTML = `
+    <div class="q-meta">
+      <span class="pill ${tagClass}">${tagText}</span>
+      <span class="pill">第 ${state.currentIndex + 1} / ${list.length} 题</span>
+      ${isRandomMode ? `<span class="pill pink">题目顺序 + 选项均已随机</span>` : ""}
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="options" id="optionsBox">${optionsHtml}</div>
+    <div class="explain ${answered ? "show" : ""}" id="explainBox">
+      <strong>解析：</strong>${q.explain || "暂无解析"}
+    </div>
+    <div class="btn-row">
+      ${!answered
+        ? `<button class="btn btn-primary" id="submitBtn" disabled>确认答案</button>`
+        : `<button class="btn btn-primary" id="nextBtn">下一题 →</button>`}
+      <button class="btn btn-ghost" id="prevBtn" ${state.currentIndex === 0 ? "disabled" : ""}>← 上一题</button>
+      ${isRandomMode ? `<button class="btn btn-pink" id="reshuffleBtn">🔄 重新洗牌</button>` : ""}
+      ${isWrongMode ? `<button class="btn btn-pink" id="exitWrongBtn">退出错题模式</button>` : ""}
+    </div>`;
+
+  if (!answered) {
+    const opts = $$("#optionsBox .opt");
+    let pickedOrig = null;
+    opts.forEach(el => {
+      el.addEventListener("click", () => {
+        opts.forEach(o => o.classList.remove("selected"));
+        el.classList.add("selected");
+        pickedOrig = parseInt(el.dataset.origIndex, 10);
+        $("#submitBtn").disabled = false;
+      });
+    });
+
+    $("#submitBtn").addEventListener("click", () => {
+      if (pickedOrig === null) return;
+      const correct = pickedOrig === q.answer;
+      state.answers[q.id] = { selected: pickedOrig, correct };
+      if (!correct && !state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+      if (correct && state.mode === "wrong") {
+        state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+      }
+      saveState();
+      renderAll();
+    });
+  } else {
+    $("#nextBtn").addEventListener("click", () => {
+      state.currentIndex = state.currentIndex < list.length - 1 ? state.currentIndex + 1 : 0;
+      saveState();
+      renderPractice();
+    });
+  }
+
+  $("#prevBtn").addEventListener("click", () => {
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      saveState();
+      renderPractice();
+    }
+  });
+
+  const exitBtn = $("#exitWrongBtn");
+  if (exitBtn) exitBtn.addEventListener("click", () => switchMode("practice"));
+
+  const reshuffleBtn = $("#reshuffleBtn");
+  if (reshuffleBtn) {
+    reshuffleBtn.addEventListener("click", () => {
+      generateRandom();
+      state.currentIndex = 0;
+      saveState();
+      renderPractice();
+    });
+  }
+}
+
+/* ============================================================
+   错题本
+   ============================================================ */
+function renderWrongBook() {
+  const card = $("#wrongCard");
+  const wrongQs = state.wrongIds.map(id => getQuestion(id)).filter(Boolean);
+
+  if (wrongQs.length === 0) {
+    card.innerHTML = `<div class="empty"><div class="icon">🌸</div><p>错题本还是空的，去刷题吧～</p><button class="btn btn-primary" onclick="switchMode('practice')" style="margin-top:14px">开始刷题</button></div>`;
+    return;
+  }
+
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+      <h3 style="font-size:1.05rem;color:var(--pink-deep)">📕 错题本（${wrongQs.length} 题）</h3>
+      <button class="btn btn-primary" id="redoWrongBtn" style="padding:8px 16px;font-size:.85rem">🔁 只刷错题</button>
+    </div>
+    ${wrongQs.map(q => {
+      const rec = state.answers[q.id];
+      const selected = rec ? rec.selected : null;
+      const selectedText = selected !== null ? `${LETTERS[selected]}. ${q.options[selected]}` : "—";
+      const rightText = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+      return `<div class="wrong-item">
+        <div class="wrong-q">${q.q}</div>
+        <div class="wrong-ans">
+          <span>你的答案：<span class="your">${selectedText}</span></span>
+          <span>正确答案：<span class="right">${rightText}</span></span>
+          <span style="color:var(--muted)">${q.unit}</span>
+        </div>
+      </div>`;
+    }).join("")}`;
+
+  $("#redoWrongBtn").addEventListener("click", () => {
+    state.mode = "wrong";
+    state.currentIndex = 0;
+    saveState();
+    renderAll();
+  });
+}
+
+/* ============================================================
+   背题
+   ============================================================ */
+function renderMemorize() {
+  const card = $("#memorizeCard");
+  card.innerHTML = `
+    <h3 style="margin-bottom:14px;color:var(--blue-deep)">📖 背题模式 · 全部 ${QUESTIONS.length} 题</h3>
+    ${QUESTIONS.map((q, idx) => `
+      <div class="mem-item">
+        <div style="font-weight:600;margin-bottom:6px">${idx + 1}. ${q.q}</div>
+        <div class="mem-answer">
+          <strong style="color:var(--pink-deep)">答案：${LETTERS[q.answer]}</strong>
+          <span style="margin-left:12px">${q.options[q.answer]}</span>
+        </div>
+        <div style="font-size:.85rem;color:var(--muted);margin-top:6px">${q.explain || ""}</div>
+      </div>
+    `).join("")}`;
+}
+
+/* ============================================================
+   模式切换 & 总渲染
+   ============================================================ */
+function switchMode(mode) {
+  state.mode = mode;
+  state.currentIndex = 0;
+  if (mode === "random" && (!state.randomOrder || state.randomOrder.length === 0)) {
+    generateRandom();
+  }
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  $$("#navTabs .nav-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.view === state.mode);
+  });
+  const showPractice = state.mode === "practice" || state.mode === "random" || state.mode === "wrong";
+  $("#view-practice").style.display = showPractice ? "block" : "none";
+  $("#view-wrong").style.display = state.mode === "wrong" ? "block" : "none";
+  $("#view-memorize").style.display = state.mode === "memorize" ? "block" : "none";
+  renderStats();
+  if (showPractice) renderPractice();
+  if (state.mode === "wrong") renderWrongBook();
+  if (state.mode === "memorize") renderMemorize();
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+loadState();
+
+$$("#navTabs .nav-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const view = tab.dataset.view;
+    if (view === "wrong") {
+      state.mode = "wrong";
+      state.currentIndex = 0;
+      saveState();
+      renderAll();
+    } else if (view === "random") {
+      state.mode = "random";
+      state.currentIndex = 0;
+      if (!state.randomOrder || state.randomOrder.length === 0) generateRandom();
+      saveState();
+      renderAll();
+    } else {
+      switchMode(view);
+    }
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>
